@@ -129,3 +129,119 @@ The data preparation, calculations, tables, visualizations, and conclusions were
 Patricio Romero
 
 DATA 606
+
+<!-- FINAL-PROJECT-UPDATE-START -->
+
+---
+
+## Final Project — Fall 2026
+
+**NYCHA Electricity Consumption and Cost**
+
+Patricio Romero | DATA 606 | CUNY School of Professional Studies
+
+### Final Deliverables
+
+| Document | Link |
+|---|---|
+| Project Proposal | [RPubs](https://rpubs.com/howtwo3/data606-nycha-electricity-project) |
+| Updated Final Report | [RPubs](https://rpubs.com/howtwo3/data606-final-Code-2026) |
+| Final Presentation | [RPubs](https://rpubs.com/howtwo3/data606-final-presentation-2026) |
+| Final Report PDF | [PDF](02-Final-Report/DATA606-Final-Project.pdf) |
+| Final Report Source | [Quarto](02-Final-Report/DATA606-Final-Project.qmd) |
+| Presentation Source | [Quarto](03-Presentation/DATA606_Presentation.qmd) |
+
+### Instructor Feedback and Implemented Improvements
+
+The final project was revised based on the instructor's
+recommendations.
+
+| Instructor Recommendation | Implemented Improvement | Status |
+|---|---|---|
+| Use the nycOpenData package instead of the local CSV file. | Data acquisition through the NYC Open Data API using the nycOpenData R package. | Completed |
+| Account for the population of each borough. | Incorporated 2020 Census population data to calculate average monthly consumption and charges per 100,000 borough residents. | Completed |
+
+### Research Question
+
+How is electricity consumption associated with current
+charges, and do predicted charges differ across boroughs
+at the same consumption level?
+
+### Variables
+
+- Dependent variable: Current charges (USD).
+- Independent variable 1: Electricity consumption (MWh).
+- Independent variable 2: Borough.
+- Reference category: Bronx.
+
+### Methodology
+
+- NYC Open Data API integration.
+- Data cleaning and transformation.
+- Exploratory data analysis.
+- Descriptive statistics.
+- Population-adjusted analysis.
+- Multiple linear regression.
+- Regression diagnostics.
+
+### Key Results
+
+| Metric | Result |
+|---|---:|
+| Billing records | 547,893 |
+| NYC boroughs | 5 |
+| Mean consumption | 30.1 MWh |
+| Median consumption | 11.6 MWh |
+| Mean charges | $4,312 |
+| Median charges | $2,256 |
+| Estimated additional charges per MWh | $115.79 |
+| R-squared | 79.33% |
+| Adjusted R-squared | 0.7933 |
+
+### Estimated Borough Differences
+
+Estimated differences relative to the Bronx,
+holding electricity consumption constant.
+
+| Borough | Estimated Difference |
+|---|---:|
+| Bronx | Reference category |
+| Brooklyn | -$301.05 |
+| Manhattan | +$27.57 |
+| Queens | -$159.11 |
+| Staten Island | +$702.21 |
+
+### Conclusions
+
+Electricity consumption is positively associated with
+current charges. Predicted charges also differ across
+boroughs at the same consumption level.
+
+The findings can support electricity budget planning,
+energy management, and further investigation of
+billing patterns.
+
+### Limitations
+
+- Observational data do not establish causation.
+- Building size, occupancy, weather, and electricity
+  rates are not included in the model.
+- Repeated billing records may not be independent.
+- Regression diagnostics indicate limitations in
+  conventional statistical inference.
+- Population normalization uses all borough residents,
+  not exclusively NYCHA residents.
+
+### Data Sources
+
+- [NYC Open Data](https://data.cityofnewyork.us/d/jr24-e7cr)
+- [NYC Population and Census Data](https://www.nyc.gov/site/planning/planning-level/nyc-population/nyc-population.page)
+
+### R Packages
+
+nycOpenData, readr, dplyr, tidyr, ggplot2,
+scales, broom, jsonlite, and knitr.
+
+---
+
+<!-- FINAL-PROJECT-UPDATE-END -->

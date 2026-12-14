@@ -15,32 +15,61 @@ format:
 
 ```{r setup, echo=TRUE, warning=FALSE, message=FALSE}
 library(readr)
+library(nycOpenData)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(scales)
 library(broom)
 
-nycha <- read_csv(
-  "../Data/Electric_Consumption_And_Cost_(2010_-_Sep_2025)_20261018.csv",
-  show_col_types = FALSE
+cache_dir <- tools::R_user_dir(
+  "DATA606FinalProject",
+  which = "cache"
+)
+dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+
+cache_file <- file.path(
+  cache_dir,
+  "jr24-e7cr-electricity.rds"
+)
+
+if (file.exists(cache_file)) {
+  nycha <- readRDS(cache_file)
+} else {
+  nycha <- nyc_pull_dataset(
+    dataset = "jr24-e7cr",
+    limit = 600000,
+    timeout_sec = 180,
+    clean_names = TRUE,
+    coerce_types = TRUE
+  )
+
+  saveRDS(nycha, cache_file)
+}
+
+valid_boroughs <- c(
+  "BRONX",
+  "BROOKLYN",
+  "MANHATTAN",
+  "QUEENS",
+  "STATEN ISLAND"
 )
 
 nycha_clean <- nycha %>%
   transmute(
-    development_name = `Development Name`,
-    borough = `Borough`,
-    revenue_month = `Revenue Month`,
-    consumption_kwh = parse_number(as.character(`Consumption (KWH)`)),
-    current_charges = parse_number(as.character(`Current Charges`)),
-    kwh_charges = parse_number(as.character(`KWH Charges`))
+    development_name = development_name,
+    borough = toupper(trimws(borough)),
+    revenue_month = as.Date(paste0(revenue_month, "-01")),
+    consumption_kwh = parse_number(as.character(consumption_kwh)),
+    current_charges = parse_number(as.character(current_charges)),
+    kwh_charges = parse_number(as.character(kwh_charges))
   ) %>%
   filter(!is.na(borough), !is.na(consumption_kwh), !is.na(current_charges)) %>%
   mutate(
     consumption_mwh = consumption_kwh / 1000,
     borough = factor(
       borough,
-      levels = c("BRONX", "BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND")
+      levels = valid_boroughs
     )
   ) %>%
   filter(!is.na(borough))
@@ -50,13 +79,13 @@ nycha_clean <- nycha %>%
 
 This project studies the relationship between electricity consumption and electricity cost in New York City Housing Authority (NYCHA) developments. The data contain monthly electricity billing records for NYCHA developments in the Bronx, Brooklyn, Manhattan, Queens, and Staten Island.
 
-The analysis uses R and Quarto. The data were cleaned, and electricity consumption was converted from kilowatt-hours to megawatt-hours. Summary statistics, tables, scatter plots, and boxplots were used to compare consumption and costs across boroughs. A multiple linear regression model was fitted to study how electricity consumption is related to current charges while considering borough differences.
+The analysis uses R and Quarto. Data were acquired directly through the NYC Open Data API with the `nycOpenData` package. Electricity consumption was converted from kilowatt-hours to megawatt-hours. Summary statistics, population-adjusted comparisons, scatter plots, and boxplots were used to compare consumption and costs across boroughs. A multiple linear regression model was fitted to study how electricity consumption is related to current charges while considering borough differences.
 
 The results show a positive relationship between electricity consumption and electricity cost. Billing records with higher consumption generally have higher electricity charges. The model estimates an increase of approximately \$115.79 per additional MWh and explains 79.33% of the observed variation in electricity charges. Charges also vary across boroughs.
 
 Overall, electricity consumption is an important factor related to electricity cost in NYCHA developments. However, this analysis describes NYCHA records only and cannot be generalized to all buildings in New York City. Other factors, such as building size, occupancy, weather, and utility rates, may also affect electricity costs.
 
-# Part 1 - Introduction
+# Introduction
 
 ## Background
 
@@ -72,13 +101,18 @@ How is electricity consumption associated with electricity cost among NYCHA hous
 
 This analysis describes the observed NYCHA electricity records. The results should not be generalized to all buildings in New York City.
 
-# Part 2 - Data
+# Data and Methodology
 
 ## Data source
 
-The data were obtained from NYC Open Data. The dataset is published by the New York City Housing Authority (NYCHA).
+The electricity data were obtained from NYC Open Data and published by the New York City Housing Authority. The data used in this analysis were accessed through the NYC Open Data API on November 21, 2026, using version 0.2.3 of the `nycOpenData` package.
 
-Source: [NYC Open Data - Electric Consumption and Cost](https://data.cityofnewyork.us/d/jr24-e7cr)
+**Dataset:** Electric Consumption and Cost  
+**Publisher:** New York City Housing Authority  
+**Source:** [NYC Open Data — Electric Consumption and Cost](https://data.cityofnewyork.us/d/jr24-e7cr)  
+**API access:** [`nycOpenData`](https://docs.ropensci.org/nycOpenData/)
+
+The stable Socrata dataset identifier `jr24-e7cr` is used to retrieve the data directly in R. A local RDS cache is created after the first API request so that subsequent renders do not repeatedly download more than 550,000 records.
 
 ## Cases and observations
 
@@ -108,17 +142,60 @@ Each case represents an electricity billing record for a NYCHA development and b
 
 ## Variables
 
-- `consumption_kwh`: electricity consumption in kilowatt-hours.
-- `consumption_mwh`: electricity consumption converted to megawatt-hours.
-- `current_charges`: electricity charges in U.S. dollars.
-- `borough`: New York City borough, a categorical variable.
-- `revenue_month`: billing month.
+```{r variable-dictionary, echo=TRUE, warning=FALSE, message=FALSE}
+variable_dictionary <- tibble(
+  Variable = c(
+    "development_name",
+    "borough",
+    "revenue_month",
+    "consumption_kwh",
+    "consumption_mwh",
+    "current_charges",
+    "kwh_charges"
+  ),
+  Type = c(
+    "Qualitative",
+    "Qualitative",
+    "Date",
+    "Quantitative",
+    "Quantitative",
+    "Quantitative",
+    "Quantitative"
+  ),
+  Unit = c(
+    "Development name",
+    "NYC borough",
+    "Month",
+    "Kilowatt-hours",
+    "Megawatt-hours",
+    "U.S. dollars",
+    "U.S. dollars"
+  ),
+  Role = c(
+    "Identifies the NYCHA development",
+    "Categorical comparison variable",
+    "Identifies the billing period",
+    "Original consumption measure",
+    "Main explanatory variable",
+    "Main response variable",
+    "Electricity usage component of the bill"
+  )
+)
+
+knitr::kable(
+  variable_dictionary,
+  caption = "Table 2. Variables Used in the Analysis",
+  align = c("l", "l", "l", "l")
+)
+```
+
+The main explanatory variable is `consumption_mwh`, the main response variable is `current_charges`, and `borough` is a categorical comparison variable. Borough population is introduced separately as a contextual denominator for population-adjusted measures.
 
 ## Data collection and study type
 
 The data were collected through administrative electricity billing records. This is an observational study because the researcher did not assign electricity consumption, costs, boroughs, or billing periods.
 
-# Part 3 - Exploratory Data Analysis
+# Exploratory Data Analysis
 
 ## Summary statistics
 
@@ -165,12 +242,12 @@ summary_table <- data.frame(
 
 knitr::kable(
   summary_table,
-  caption = "Table 2. Summary Statistics for NYCHA Electricity Data",
+    caption = "Table 3. Summary Statistics for NYCHA Electricity Data",
   align = c("l", "r", "l")
 )
 ```
 
-Table 2 shows the summary statistics for electricity consumption and costs across NYCHA billing records. The average electricity consumption is 30.1 MWh per billing record, while the median is 11.6 MWh. This difference suggests that most records have relatively low electricity consumption, while some have much higher values.
+Table 3 shows the summary statistics for electricity consumption and costs across NYCHA billing records. The average electricity consumption is 30.1 MWh per billing record, while the median is 11.6 MWh. This difference suggests that most records have relatively low electricity consumption, while some have much higher values.
 
 The average electricity cost is approximately \$4,312 per billing record. These results suggest that electricity consumption varies considerably across NYCHA billing records, which may also contribute to differences in electricity costs.
 
@@ -193,15 +270,78 @@ borough_table %>%
     Percentage = paste0(Percentage, "%")
   ) %>%
   knitr::kable(
-    caption = "Table 3. Electricity Billing Records by Borough",
+    caption = "Table 4. Electricity Billing Records by Borough",
     col.names = c("Borough", "Billing Records", "Percentage"),
     align = c("l", "r", "r")
   )
 ```
 
-Table 3 shows the number and percentage of electricity billing records across the five New York City boroughs. The distribution of records varies by borough, indicating that some boroughs have more billing activity represented in the dataset than others.
+Table 4 shows the number and percentage of electricity billing records across the five New York City boroughs. The distribution of records varies by borough, indicating that some boroughs have more billing activity represented in the dataset than others.
 
 These differences are important because boroughs with more billing records may have higher total electricity consumption and costs. Therefore, comparing average and median values per billing record will help us better understand the differences in electricity consumption and costs between boroughs.
+
+## Population-adjusted borough comparison
+
+Because the five boroughs have different population sizes, borough-level totals are also presented per 100,000 residents. The 2020 Census population is used as a common benchmark.
+
+```{r population-adjustment, echo=TRUE, warning=FALSE, message=FALSE}
+borough_population <- tibble(
+  borough = factor(valid_boroughs, levels = valid_boroughs),
+  population_2020 = c(
+    1472654,
+    2736074,
+    1694251,
+    2405464,
+    495747
+  )
+)
+
+population_adjusted <- nycha_clean %>%
+  filter(
+    !is.na(revenue_month),
+    !is.na(consumption_mwh),
+    !is.na(current_charges)
+  ) %>%
+  group_by(borough, revenue_month) %>%
+  summarise(
+    monthly_consumption_mwh = sum(consumption_mwh, na.rm = TRUE),
+    monthly_cost_usd = sum(current_charges, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  group_by(borough) %>%
+  summarise(
+    average_monthly_consumption_mwh = mean(monthly_consumption_mwh),
+    average_monthly_cost_usd = mean(monthly_cost_usd),
+    .groups = "drop"
+  ) %>%
+  left_join(borough_population, by = "borough") %>%
+  mutate(
+    consumption_mwh_per_100k =
+      average_monthly_consumption_mwh / population_2020 * 100000,
+    cost_usd_per_100k =
+      average_monthly_cost_usd / population_2020 * 100000
+  )
+
+population_adjusted %>%
+  transmute(
+    Borough = borough,
+    `2020 Population` = comma(population_2020),
+    `Average Monthly MWh per 100,000 Residents` =
+      round(consumption_mwh_per_100k, 2),
+    `Average Monthly Cost per 100,000 Residents` =
+      dollar(cost_usd_per_100k, accuracy = 0.01)
+  ) %>%
+  knitr::kable(
+    caption = "Table 5. Population-Adjusted NYCHA Electricity Measures by Borough",
+    align = c("l", "r", "r", "r")
+  )
+```
+
+The population-adjusted table provides context for comparing borough-level totals of different population sizes. However, total borough population is not the same as the number of NYCHA residents. These measures are therefore supplementary descriptive comparisons rather than estimates of individual NYCHA electricity use.
+
+Because the electricity records cover multiple years, the 2020 Census population is used as a fixed benchmark rather than as a year-specific denominator. The results should not be interpreted as exact annual per-capita estimates.
+
+Source: [New York City Department of City Planning — 2020 Census Results for New York City](https://www.nyc.gov/assets/planning/downloads/pdf/planning/population/dcp_2020-census-briefing-booklet.pdf).
 
 ## Electricity consumption and cost
 
@@ -355,7 +495,7 @@ Most billing records have relatively low charges, while some have unusually high
 
 Overall, the results suggest that electricity consumption is an important factor associated with electricity costs, but other factors, such as electricity rates and building characteristics, may also contribute to these differences.
 
-# Part 4 - Inference
+# Statistical Analysis and Inference
 
 ## Proposed statistical model
 
@@ -385,7 +525,7 @@ regression_table <- broom::tidy(electricity_model) %>%
 
 knitr::kable(
   regression_table,
-  caption = "Table 4. Multiple Linear Regression Results",
+  caption = "Table 6. Multiple Linear Regression Results",
   col.names = c(
     "Variable",
     "Coefficient",
@@ -417,42 +557,44 @@ fit_table <- data.frame(
 
 knitr::kable(
   fit_table,
-  caption = "Table 5. Regression Model Summary",
+  caption = "Table 7. Regression Model Summary",
   align = c("l", "r")
 )
 ```
 
 ### Regression Model Analysis
 
-Tables 4 and 5 show the results of the multiple linear regression model using 547,893 NYCHA billing records. After accounting for borough, each additional MWh of electricity consumption is associated with an estimated **\$115.79 increase** in current charges.
+Tables 6 and 7 show the results of the multiple linear regression model using 547,893 NYCHA billing records. After accounting for borough, each additional MWh of electricity consumption is associated with an estimated **\$115.79 increase** in current charges.
 
 Using the Bronx as the reference borough, predicted charges at the same consumption level are **\$301.05 lower in Brooklyn**, **\$159.11 lower in Queens**, **\$27.57 higher in Manhattan**, and **\$702.21 higher in Staten Island**. All the reported p-values are below 0.05 under the standard linear regression assumptions. However, because multiple billing records may belong to the same development, these p-values should be interpreted cautiously.
 
-Table 5 reports an **R-squared of 0.7933**. This means electricity consumption and borough together account for approximately **79.33% of the observed variation** in electricity charges in this dataset. The model shows a strong association, but it does not establish that consumption or borough causes the observed cost differences.
+Table 7 reports an **R-squared of 0.7933**. This means electricity consumption and borough together account for approximately **79.33% of the observed variation** in electricity charges in this dataset. The model shows a strong association, but it does not establish that consumption or borough causes the observed cost differences.
 
-# Part 5 - Conclusion
+# Conclusions and Limitations
 
 This study examined the relationship between electricity consumption and electricity costs across NYCHA housing developments in New York City.
 
 The results show a positive relationship between electricity consumption and electricity charges. In general, billing records with higher electricity consumption also have higher costs. The regression model estimates \$115.79 in additional charges per MWh, after accounting for borough.
 
-The model explains approximately 79.33% of the variation in electricity charges. It also shows differences in predicted charges across boroughs at the same consumption level. Some billing records have unusually high or negative charges, which may be related to billing adjustments, credits, or other factors not included in the dataset.
+The model explains approximately 79.33% of the variation in electricity charges. It also shows differences in predicted charges across boroughs at the same consumption level. Population-adjusted comparisons provide additional context for boroughs of different sizes, but they do not measure electricity use per NYCHA resident. Some billing records have unusually high or negative charges, which may be related to billing adjustments, credits, or other factors not included in the dataset.
 
 These findings can help NYCHA better understand electricity spending, support budget planning, and identify areas for further investigation into energy efficiency.
 
-However, this study has some limitations. The data are observational, so the results do not establish causation. The dataset also does not include important factors such as building size, occupancy, weather, electricity rates, or billing adjustments. In addition, multiple billing records may come from the same housing development over time, so standard regression p-values may overstate the evidence of statistical significance.
+However, this study has some limitations. The data are observational, so the results do not establish causation. The dataset also does not include important factors such as building size, occupancy, weather, electricity rates, or billing adjustments. Total borough population is not the same as the number of NYCHA residents, and the fixed 2020 population benchmark does not capture population changes across the full study period. In addition, multiple billing records may come from the same housing development over time, so standard regression p-values may overstate the evidence of statistical significance.
 
 Overall, electricity consumption is an important factor associated with electricity costs, but additional information would be needed to better explain the differences between housing developments and boroughs.
 
 # References
 
 - NYC Open Data. *Electric Consumption and Cost*. New York City Housing Authority. https://data.cityofnewyork.us/d/jr24-e7cr
+- Martinez, C. A. *nycOpenData: A Lightweight Interface to NYC Open Data APIs*, version 0.2.3. https://docs.ropensci.org/nycOpenData/
+- New York City Department of City Planning. *2020 Census Results for New York City: Key Population and Housing Characteristics*. https://www.nyc.gov/assets/planning/downloads/pdf/planning/population/dcp_2020-census-briefing-booklet.pdf
 
 # Appendix
 
 The R code for data preparation, summary statistics, visualizations, and regression is included in the collapsible code sections throughout this report.
 
-### AI Assistance: ChatGPT Use and Review
+## AI Assistance: ChatGPT Use and Review
 
 **Purpose of AI assistance**
 
