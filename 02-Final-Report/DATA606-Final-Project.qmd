@@ -1,7 +1,7 @@
 ---
 title: "DATA 606 Final Project: NYCHA Electricity Consumption and Cost"
 author: "Patricio Romero"
-date: "2026-12-18"
+date: today
 format:
   html:
     toc: true
@@ -490,13 +490,13 @@ The complete response and CSS code should be included below or attached as a sep
 
 **Changes made after AI review**
 
-1. Verified the cleaned dataset contained 547,893 observations and 7 variables.
-2. Reviewed the borough classifications and graph labels.
-3. Checked the multiple regression coefficient of $115.79 per MWh.
-4. Verified the R-squared value of 0.7933.
-5. Revised the interpretation of the statistical results.
-6. Improved the conclusions and limitations.
-7. Updated the CSS formatting for consistent margins and justified paragraphs.
+1.  Verified the cleaned dataset contained 547,893 observations and 7 variables.
+2.  Reviewed the borough classifications and graph labels.
+3.  Checked the multiple regression coefficient of \$115.79 per MWh.
+4.  Verified the R-squared value of 0.7933.
+5.  Revised the interpretation of the statistical results.
+6.  Improved the conclusions and limitations.
+7.  Updated the CSS formatting for consistent margins and justified paragraphs.
 
 **Student verification and responsibility**
 

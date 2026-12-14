@@ -1,0 +1,444 @@
+---
+format:
+  revealjs:
+    theme: dark
+    css: styles2.css
+    width: 1600
+    height: 900
+    margin: 0.045
+    slide-level: 2
+    slide-number: c/t
+    transition: none
+    center: false
+    navigation-mode: linear
+    loop: false
+    auto-slide: 0
+    incremental: false
+    embed-resources: true
+    footer: "DATA 606 | Fall 2026 | Patricio Romero"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## NYCHA Electricity Consumption and Cost {.cover}
+
+```{r}
+#| include: false
+candidates <- c("figures", "03-Presentation/figures")
+found <- candidates[file.exists(file.path(candidates, "metrics.json"))]
+if (!length(found)) stop("Run generate_graphics.R first.")
+f <- found[[1]]
+m <- jsonlite::fromJSON(file.path(f, "metrics.json"))
+fig <- function(name, alt) paste0('<img src="', file.path(f,name), '" alt="',alt,'">')
+```
+
+
+<div class="kicker cover-kicker">CUNY SCHOOL OF PROFESSIONAL STUDIES · FINAL PROJECT</div>
+
+<div class="hero">NYCHA Electricity<br><span>Consumption &amp; Cost</span></div>
+
+<div class="lead">Statistical analysis of electricity billing across New York City boroughs</div>
+
+::: {.cover-trend}
+```{r}
+#| results: asis
+cat(fig(
+  "cover_electricity_trend.png",
+  "Monthly historical NYCHA electricity consumption and charges"
+))
+```
+:::
+
+<div class="author">Patricio Romero · DATA 606 · Fall 2026</div>
+
+::: {.notes}
+This project examines the relationship between
+electricity consumption and current charges using
+historical NYCHA billing records across New York City.
+:::
+
+
+## Why does electricity cost matter?
+
+<div class="intro-line">Understanding electricity expenses can support public housing budgets, energy management and cost monitoring.</div>
+
+::: {.research-question}
+How is electricity consumption associated with current charges, and do predicted charges differ across boroughs at the same consumption level?
+:::
+
+:::: {.variable-grid}
+
+::: {.variable-card}
+<div class="variable-role">RESPONSE VARIABLE</div>
+
+<div class="card-title">Current charges</div>
+
+<div class="variable-value cyan">`r m$median_cost`</div>
+
+Median electricity charge
+
+<div class="variable-detail">Mean: `r m$mean_cost`</div>
+
+<div class="variable-type">Numerical · USD</div>
+:::
+
+::: {.variable-card}
+<div class="variable-role">EXPLANATORY VARIABLE 1</div>
+
+<div class="card-title">Consumption</div>
+
+<div class="variable-value orange">`r m$median_mwh` MWh</div>
+
+Median electricity consumption
+
+<div class="variable-detail">Mean: `r m$mean_mwh` MWh</div>
+
+<div class="variable-type">Numerical · MWh</div>
+:::
+
+::: {.variable-card}
+<div class="variable-role">EXPLANATORY VARIABLE 2</div>
+
+<div class="card-title">Borough</div>
+
+<div class="variable-value green">5 Boroughs</div>
+
+Geographic comparison
+
+<div class="variable-detail">Reference group: Bronx</div>
+
+<div class="variable-type">Categorical</div>
+:::
+
+::::
+
+<div class="highlight-note">Objective: understand the association between electricity use and charges while accounting for borough differences.</div>
+
+::: {.notes}
+Electricity expenses affect public housing operations.
+
+The response variable is current charges.
+The predictors are electricity consumption and borough.
+The numerical examples are descriptive statistics,
+not forecasts.
+
+The model compares predicted charges at the same
+consumption level.
+:::
+
+
+## Data source and methodology
+
+<div class="kicker method-kicker">NYC OPEN DATA · ELECTRIC CONSUMPTION AND COST · jr24-e7cr</div>
+
+:::: {.dataset-grid}
+
+::: {.dataset-card}
+<div class="dataset-value cyan">`r m$records`</div>
+Billing records
+:::
+
+::: {.dataset-card}
+<div class="dataset-value orange">5</div>
+NYC boroughs
+:::
+
+::: {.dataset-card}
+<div class="dataset-period green">`r m$start` – `r m$end`</div>
+Study period
+:::
+
+::::
+
+:::: {.method-grid}
+
+::: {.method-card}
+<div class="method-number">01</div>
+
+<div class="card-title">Data acquisition</div>
+
+- NYC Open Data API.
+- R package: nycOpenData.
+- Reproducible API cache.
+
+<div class="method-tag">PUBLIC ADMINISTRATIVE DATA</div>
+:::
+
+::: {.method-card}
+<div class="method-number orange">02</div>
+
+<div class="card-title">Data preparation</div>
+
+- Clean missing values.
+- Standardize borough names.
+- Convert kWh to MWh.
+
+<div class="method-tag">CLEAN AND STANDARDIZE</div>
+:::
+
+::: {.method-card}
+<div class="method-number green">03</div>
+
+<div class="card-title">Statistical analysis</div>
+
+- Descriptive statistics.
+- Population adjustment.
+- Multiple linear regression.
+
+<div class="method-tag">EXPLORE AND MODEL</div>
+:::
+
+::::
+
+:::: {.study-grid}
+
+::: {.study-card}
+**Unit of analysis:** One electricity billing record.
+:::
+
+::: {.study-card}
+**Study design:** Observational study, not an experiment.
+:::
+
+::::
+
+::: {.notes}
+The dataset was obtained through NYC Open Data using
+the nycOpenData package.
+
+The cases are electricity billing records, not individual
+residents or necessarily unique developments.
+
+Population information comes separately from the
+2020 Census. The analysis is observational.
+:::
+
+## Descriptive statistics
+
+:::: {.columns}
+::: {.column width="60%"}
+```{r}
+#| results: asis
+cat(fig("records_by_borough.png", "Billing records by borough"))
+```
+:::
+::: {.column width="40%"}
+| Measure | Mean | Median |
+|---|---:|---:|
+| Consumption (MWh) | `r m$mean_mwh` | `r m$median_mwh` |
+| Charges (USD) | `r m$mean_cost` | `r m$median_cost` |
+
+Mean values exceed medians, consistent with right-skewed distributions.
+:::
+::::
+
+::: {.notes}
+40 seconds. Brooklyn has the most billing records, while Staten Island has the fewest. Counts are records, not population. Large bills pull the means upward.
+:::
+
+## Population-adjusted comparison
+
+```{r}
+#| results: asis
+cat('<div class="wideplot">',fig("population_adjusted.png", "Average monthly consumption and cost per 100000 residents"),'</div>')
+```
+
+**Method:** Average monthly NYCHA total ÷ 2020 borough population × 100,000.
+
+<div class="footnote">Population includes all borough residents, not just NYCHA residents. This is a contextual comparison, not individual usage.</div>
+
+::: {.notes}
+45 seconds. This directly addresses the professor's population recommendation. Bronx and Manhattan have relatively high normalized consumption. The fixed Census denominator is not a measure of NYCHA occupancy.
+:::
+
+
+## Higher consumption is associated with higher charges
+
+:::: {.columns .cost-layout}
+
+::: {.column width="56%"}
+
+```{r}
+#| results: asis
+cat(fig(
+  "consumption_cost.png",
+  "Consumption and charges by borough with fitted model lines"
+))
+```
+
+:::
+
+::: {.column width="44%"}
+
+```{r}
+#| results: asis
+cat(fig(
+  "cost_by_borough.png",
+  "Median and interquartile range of charges"
+))
+```
+
+<div class="cost-insight">Electricity charges vary within and across boroughs.</div>
+
+:::
+
+::::
+
+<div class="footnote">Scatter points are sampled for display. White lines are predictions from the full model. Axes are restricted for readability.</div>
+
+::: {.notes}
+Higher consumption is associated with higher charges.
+
+The right-hand graph compares median charges and the
+middle 50 percent of observed charges by borough.
+
+Staten Island has the highest median charge.
+These are unadjusted comparisons, not differences
+holding consumption constant.
+:::
+
+## Multiple linear regression
+
+$$\text{Charges}_i=\beta_0+\beta_1\text{MWh}_i+\sum_{b\ne\text{Bronx}}\beta_b I_{ib}+\epsilon_i$$
+
+:::: {.columns}
+::: {.column width="50%"}
+<div class="big">+`r m$slope`</div>
+Estimated change per additional MWh, holding borough constant.
+
+```{r}
+#| results: asis
+cat(fig("regression_coefficients_v2.png", "Borough coefficients and conventional 95 percent confidence intervals"))
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| results: asis
+knitr::kable(m$regression, col.names=c("Predictor", "Estimate", "SE", "p-value"), format="html", escape=TRUE)
+```
+
+<div class="footnote">Bronx is the reference. The model assumes a common slope. Conventional p-values require caution.</div>
+:::
+::::
+
+::: {.notes}
+65 seconds. The null hypothesis for consumption is beta1 equals zero; the alternative is nonzero. The conventional p-value is below 0.001. Borough coefficients compare predicted charges at equal MWh against Bronx. Repeated records and changing residual spread limit conventional inference.
+:::
+
+## Model performance and diagnostics
+
+<div class="fitline"><strong>`r m$r2`</strong> of observed charge variation explained · Adjusted R²: `r m$adjusted_r2`</div>
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| results: asis
+cat(fig("residuals.png", "Residuals versus fitted values"))
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| results: asis
+cat(fig("qq_plot.png", "Normal Q-Q plot"))
+```
+:::
+::::
+
+<div class="footnote">Changing residual spread and departures from normality limit conventional inference. R² measures in-sample fit, not causation or prediction accuracy.</div>
+
+::: {.notes}
+50 seconds. The model explains about four fifths of observed variation. Discuss changing residual spread and heavy tails, and repeated development records. Robust or clustered inference is a possible next step, not part of this model.
+:::
+
+
+## Conclusions and practical implications
+
+::: {.conclusion-question}
+<div class="variable-role">ORIGINAL RESEARCH QUESTION</div>
+
+How is electricity consumption associated with current charges, and do predicted charges differ across boroughs at the same consumption level?
+:::
+
+:::: {.answer-grid}
+
+::: {.answer-card}
+<div class="variable-role">ELECTRICITY CONSUMPTION</div>
+
+<div class="answer-value cyan">+`r m$slope`</div>
+
+Higher predicted charges for each additional MWh, holding borough constant.
+:::
+
+::: {.answer-card}
+<div class="variable-role">BOROUGH DIFFERENCES</div>
+
+<div class="answer-value orange">+$702.21</div>
+
+Staten Island's estimated charge difference relative to the Bronx at equal consumption.
+:::
+
+::: {.answer-card}
+<div class="variable-role">MODEL PERFORMANCE</div>
+
+<div class="answer-value green">`r m$r2`</div>
+
+Observed variation in electricity charges explained by consumption and borough.
+:::
+
+::::
+
+:::: {.conclusion-grid}
+
+::: {.conclusion-card}
+<div class="card-title">Why is this analysis important?</div>
+
+- Supports electricity budget planning.
+- Identifies billing patterns for further review.
+- Population adjustment provides additional geographic context.
+:::
+
+::: {.conclusion-card}
+<div class="card-title">What are the limitations?</div>
+
+- Observational data cannot establish causation.
+- Weather, occupancy and building characteristics are omitted.
+- Repeated billing records and residual patterns limit conventional inference.
+- Borough population is not NYCHA occupancy.
+:::
+
+::::
+
+::: {.notes}
+The research question is answered directly.
+
+Consumption has a positive association with charges.
+At the same consumption level, predicted charges
+differ across boroughs.
+
+Staten Island is estimated to have higher charges
+than the Bronx, while Brooklyn and Queens have
+lower predicted charges.
+
+The model explains approximately 79 percent of
+observed charge variation.
+
+The results can support budget monitoring, but
+they cannot establish causation. Further analysis
+should consider building characteristics, time,
+and development-level dependence.
+:::
+
+## References and questions
+
+<div class="hero closing">Thank you.</div>
+
+- [NYC Open Data — Electric Consumption and Cost](https://data.cityofnewyork.us/d/jr24-e7cr)
+- [NYC Department of City Planning — 2020 Census](https://www.nyc.gov/assets/planning/downloads/pdf/planning/population/dcp_2020-census-briefing-booklet.pdf)
+- [GitHub project repository](https://github.com/howtwo388-cyber/DATA606-Final-Project)
+- [Final project report — RPubs](https://rpubs.com/howtwo3/1470323/)
+
+::: {.notes}
+10 seconds. Thank the audience and invite questions.
+:::

@@ -1,0 +1,72 @@
+{
+  "records": "547,893",
+  "boroughs": 5,
+  "r2": "79.33%",
+  "adjusted_r2": "0.7933",
+  "slope": "$115.79",
+  "mean_mwh": "30.1",
+  "median_mwh": "11.6",
+  "mean_cost": "$4,312",
+  "median_cost": "$2,256",
+  "start": "January 2010",
+  "end": "September 2025",
+  "regression": [
+    {
+      "variable": "Consumption (MWh)",
+      "estimate": "$115.79",
+      "se": "0.08",
+      "p": "<0.001"
+    },
+    {
+      "variable": "Brooklyn",
+      "estimate": "-$301.05",
+      "se": "10.14",
+      "p": "<0.001"
+    },
+    {
+      "variable": "Manhattan",
+      "estimate": "$27.57",
+      "se": "11.02",
+      "p": "0.012"
+    },
+    {
+      "variable": "Queens",
+      "estimate": "-$159.11",
+      "se": "13.81",
+      "p": "<0.001"
+    },
+    {
+      "variable": "Staten Island",
+      "estimate": "$702.21",
+      "se": "45.27",
+      "p": "<0.001"
+    }
+  ],
+  "population": [
+    {
+      "borough": "Bronx",
+      "mwh": "1,770",
+      "cost": "$254,310"
+    },
+    {
+      "borough": "Brooklyn",
+      "mwh": "1,203",
+      "cost": "$170,018"
+    },
+    {
+      "borough": "Manhattan",
+      "mwh": "1,705",
+      "cost": "$247,090"
+    },
+    {
+      "borough": "Queens",
+      "mwh": "384",
+      "cost": "$57,327"
+    },
+    {
+      "borough": "Staten Island",
+      "mwh": "546",
+      "cost": "$71,580"
+    }
+  ]
+}

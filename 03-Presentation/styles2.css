@@ -1,0 +1,380 @@
+:root{--r-background-color:#0B1728;--r-main-color:#F1F5F9;--r-heading-color:#F1F5F9;--r-link-color:#71D5E5;--r-main-font:Arial,sans-serif;--r-heading-font:Arial,sans-serif;--r-main-font-size:32px;--r-heading-text-transform:none;}
+.reveal h2{font-size:1.65em;line-height:1.12;border-bottom:2px solid #29465F;padding-bottom:15px;margin-bottom:28px;letter-spacing:-.02em;}
+.reveal p,.reveal li{line-height:1.38;}
+.reveal .columns{gap:28px;align-items:flex-start;}
+.reveal .column{min-width:0;}
+.reveal .column img{display:block;width:100%;max-height:475px;object-fit:contain;margin:8px 0;}
+.reveal .wideplot img{display:block;width:100%;height:455px;object-fit:contain;margin:0;}
+.reveal .kicker{color:#71D5E5;font-size:21px;letter-spacing:.12em;font-weight:700;margin:20px 0 35px;}
+.reveal .hero{font-size:100px;font-weight:800;line-height:1.08;letter-spacing:-.04em;margin:65px 0 35px;}
+.reveal .hero span,.reveal .big{color:#71D5E5;}
+.reveal .lead{font-size:39px;color:#AEC0D5;max-width:1150px;}
+.reveal .author{margin-top:85px;font-size:28px;color:#F1F5F9;}
+.reveal .cover h2{display:none;}
+.reveal .question{background:#152B42;border-left:5px solid #71D5E5;padding:30px;margin:45px 0;font-size:39px;line-height:1.35;}
+.reveal .big{font-size:78px;font-weight:750;line-height:1.05;margin:15px 0;}
+.reveal .footnote{font-size:23px;color:#AEC0D5;line-height:1.3;margin-top:12px;}
+.reveal table{width:100%;font-size:25px;border-collapse:collapse;margin:15px 0;}
+.reveal table th{color:#71D5E5;background:#152B42;}
+.reveal table td,.reveal table th{padding:12px 9px;border-bottom:1px solid #29465F;}
+.reveal .fitline{font-size:30px;margin:10px 0 20px;color:#AEC0D5;}
+.reveal .fitline strong{font-size:66px;color:#81C995;margin-right:14px;}
+.reveal .closing{font-size:100px;margin:45px 0;}
+.reveal .footer{font-size:17px;color:#AEC0D5;}
+.reveal strong{color:#F1F5F9;}
+.reveal #multiple-linear-regression .column img{max-height:300px;}
+.reveal #multiple-linear-regression .math{font-size:.85em;}
+
+/* SLIDE 7 - ENLARGED REGRESSION GRAPH */
+
+.reveal .slides section#multiple-linear-regression img {
+  width: 100% !important;
+  height: 490px !important;
+  max-width: 100% !important;
+  max-height: 490px !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 10px auto !important;
+}
+
+.reveal .slides section#multiple-linear-regression .chart,
+.reveal .slides section#multiple-linear-regression .chart-panel {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* ENLARGED COST DISTRIBUTION GRAPH */
+
+.reveal img[src*="cost_by_borough"],
+.reveal img[data-src*="cost_by_borough"] {
+  width: 100% !important;
+  height: 490px !important;
+  max-width: 100% !important;
+  max-height: 490px !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 5px auto !important;
+}
+
+
+/* FINAL VISUAL IMPROVEMENTS */
+
+/* COLOR PALETTE */
+
+.reveal .cyan {
+  color: #71D5E5 !important;
+}
+
+.reveal .orange {
+  color: #F5AD65 !important;
+}
+
+.reveal .green {
+  color: #81C995 !important;
+}
+
+/* SLIDE 1: COVER */
+
+.reveal .cover .hero {
+  font-size: 70px;
+  line-height: 1.05;
+  margin: 12px 0 16px;
+}
+
+.reveal .cover .cover-kicker {
+  font-size: 18px;
+  margin: 12px 0;
+}
+
+.reveal .cover .lead {
+  font-size: 29px;
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+
+.reveal .cover-trend {
+  margin: 12px 0;
+}
+
+.reveal .cover-trend img {
+  display: block;
+  width: 100% !important;
+  height: 405px !important;
+  max-height: 405px !important;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.reveal .cover .author {
+  font-size: 24px;
+  margin: 10px 0 0;
+}
+
+/* SLIDE 2: RESEARCH QUESTION */
+
+.reveal .intro-line {
+  font-size: 27px;
+  color: #AEC0D5;
+  line-height: 1.35;
+  margin-bottom: 22px;
+}
+
+.reveal .research-question,
+.reveal .conclusion-question {
+  background: #152B42;
+  border-left: 5px solid #71D5E5;
+  padding: 20px 26px;
+  font-size: 29px;
+  line-height: 1.3;
+  margin: 15px 0 24px;
+}
+
+.reveal .research-question p,
+.reveal .conclusion-question p {
+  margin: 0;
+}
+
+.reveal .variable-grid,
+.reveal .dataset-grid,
+.reveal .method-grid,
+.reveal .answer-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 20px 0;
+}
+
+.reveal .variable-card {
+  background: #102137;
+  border: 1px solid #29465F;
+  border-top: 4px solid #71D5E5;
+  border-radius: 12px;
+  padding: 24px;
+  min-height: 250px;
+  box-sizing: border-box;
+}
+
+.reveal .variable-role {
+  color: #AEC0D5;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 14px;
+}
+
+.reveal .variable-card h3 {
+  font-size: 28px;
+  margin: 8px 0 12px;
+}
+
+.reveal .variable-value {
+  font-size: 45px;
+  font-weight: 800;
+  margin: 15px 0;
+}
+
+.reveal .variable-card p {
+  font-size: 21px;
+}
+
+.reveal .variable-detail {
+  color: #AEC0D5;
+  font-size: 19px;
+  margin-top: 12px;
+}
+
+.reveal .variable-type {
+  background: #152B42;
+  color: #71D5E5;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 17px;
+  margin-top: 20px;
+}
+
+.reveal .highlight-note {
+  font-size: 23px;
+  color: #AEC0D5;
+  border-left: 4px solid #71D5E5;
+  padding: 13px 20px;
+  margin-top: 20px;
+}
+
+/* SLIDE 3: DATA AND METHODOLOGY */
+
+.reveal .method-kicker {
+  font-size: 17px;
+  margin: 8px 0 12px;
+}
+
+.reveal .dataset-card {
+  background: #102137;
+  border: 1px solid #29465F;
+  border-radius: 9px;
+  padding: 15px 20px;
+  font-size: 20px;
+}
+
+.reveal .dataset-value {
+  font-size: 49px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.reveal .dataset-period {
+  font-size: 29px;
+  font-weight: 750;
+  margin: 8px 0 14px;
+}
+
+.reveal .method-card {
+  position: relative;
+  background: #102137;
+  border: 1px solid #29465F;
+  border-radius: 12px;
+  padding: 20px;
+  box-sizing: border-box;
+  min-height: 250px;
+}
+
+.reveal .method-number {
+  font-size: 43px;
+  color: #71D5E5;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.reveal .method-card h3 {
+  font-size: 27px;
+  margin: 8px 0 15px;
+}
+
+.reveal .method-card ul {
+  font-size: 21px;
+  line-height: 1.35;
+  margin-left: 24px;
+}
+
+.reveal .method-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: #AEC0D5;
+  border-top: 1px solid #29465F;
+  margin-top: 18px;
+  padding-top: 12px;
+}
+
+.reveal .study-grid,
+.reveal .conclusion-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.reveal .study-card {
+  background: #152B42;
+  border-left: 4px solid #71D5E5;
+  padding: 15px 18px;
+  font-size: 21px;
+}
+
+/* SLIDE 6: LARGER COST GRAPH */
+
+.reveal .cost-layout {
+  display: grid !important;
+  grid-template-columns:
+    minmax(0, 56fr)
+    minmax(0, 44fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.reveal .cost-layout .column {
+  width: auto !important;
+  min-width: 0;
+}
+
+.reveal .cost-layout .column img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  margin: 10px auto !important;
+}
+
+.reveal .cost-insight {
+  font-size: 23px;
+  color: #AEC0D5;
+  line-height: 1.35;
+  margin-top: 16px;
+}
+
+/* SLIDE 9: CONCLUSIONS */
+
+.reveal .conclusion-question {
+  font-size: 26px;
+  margin: 10px 0 18px;
+  padding: 16px 22px;
+}
+
+.reveal .answer-card {
+  background: #102137;
+  border: 1px solid #29465F;
+  border-radius: 10px;
+  padding: 18px;
+  font-size: 20px;
+  box-sizing: border-box;
+}
+
+.reveal .answer-value {
+  font-size: 48px;
+  font-weight: 800;
+  margin: 10px 0 12px;
+}
+
+.reveal .answer-card p {
+  margin: 6px 0;
+  line-height: 1.3;
+}
+
+.reveal .conclusion-card {
+  background: #102137;
+  border: 1px solid #29465F;
+  border-radius: 10px;
+  padding: 18px 22px;
+}
+
+.reveal .conclusion-card h3 {
+  font-size: 26px;
+  color: #71D5E5;
+  margin: 0 0 12px;
+}
+
+.reveal .conclusion-card li {
+  font-size: 21px;
+  line-height: 1.32;
+  margin-bottom: 7px;
+}
+
+/* END FINAL VISUAL IMPROVEMENTS */
+
+
+
+/* FIX NESTED SLIDE NAVIGATION */
+
+.reveal .card-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #F1F5F9;
+  line-height: 1.2;
+  margin: 8px 0 15px;
+}
+
+.reveal .conclusion-card .card-title {
+  font-size: 26px;
+  color: #71D5E5;
+}
+
